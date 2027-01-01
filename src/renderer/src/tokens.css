@@ -1,0 +1,36 @@
+/* Every colour, size, radius and duration in the app.
+   Neutral graphite, so the pictures keep their true colours. Coral marks the main action and where you are, nothing else. */
+:root {
+  --font: 'Schibsted Grotesk Variable', 'Segoe UI', sans-serif;
+  --t-small: 13px;
+  --t-body: 14px;
+  --t-lead: 16px;
+  --t-sub: 19px;
+  --t-title: 30px;
+  --round: 6px;
+  --round-pic: 4px;
+  --fast: 120ms;
+  --press: 140ms;
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ground: oklch(0.225 0.004 260);
+  --side: oklch(0.19 0.004 260);
+  --raised: oklch(0.295 0.005 260);
+  --line: oklch(0.39 0.006 260);
+  --ink: oklch(0.965 0.003 260);
+  --soft: oklch(0.77 0.006 260);
+  --on-ink: oklch(0.2 0.004 260);
+  --accent: oklch(0.72 0.165 32);
+  --accent-hover: oklch(0.78 0.14 32);
+  --on-accent: oklch(0.19 0.03 32);
+  --bad: oklch(0.86 0.13 90);
+  --start: #1b1c1d;
+  --black: #000;
+  --hover-win: oklch(1 0 0 / 0.1);
+  --edge: oklch(1 0 0 / 0.1);
+  --shade: oklch(0 0 0 / 0.5);
+  --veil: oklch(0.2 0 0 / 0.85);
+  --white: oklch(1 0 0);
+  --shut: #c42b1c;
+}
+/* While a picture loads, its own average colour holds the place. */
+.pic { --h: 260; --c: 0.005; --wait: oklch(0.32 var(--c) var(--h)); }

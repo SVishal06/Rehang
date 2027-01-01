@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Rehang",
+  "version": "0.3.0",
+  "identifier": "app.rehang.desktop",
+  "build": { "beforeDevCommand": "npm run ui", "devUrl": "http://localhost:5199", "beforeBuildCommand": "npm run ui:build", "frontendDist": "../out" },
+  "app": {
+    "windows": [],
+    "security": { "csp": "default-src 'self'; img-src 'self' http://wall.localhost data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost" }
+  },
+  "bundle": {
+    "active": true, "targets": ["nsis"], "icon": ["icons/icon.png", "icons/icon.ico"],
+    "windows": { "nsis": { "installMode": "currentUser" }, "webviewInstallMode": { "type": "downloadBootstrapper" } }
+  }
+}

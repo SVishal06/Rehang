@@ -1,0 +1,5 @@
+{
+  "bundle": {
+    "resources": { "../../iteration 1": "seed/iteration 1", "../../iteration 2": "seed/iteration 2" }
+  }
+}
