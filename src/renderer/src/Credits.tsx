@@ -17,8 +17,8 @@ const People = ({ list, open }: { list: Credit[]; open: Open }): React.JSX.Eleme
   <ul className="people">
     {list.map((a) => (
       <li key={a.name}>
-        <div className="minis">{a.items.map((i) => <Thumb key={i.id} item={i} open={open} />)}</div>
         <div className="who"><h4>{a.name}</h4><p>{a.items.map((i) => i.title).join(', ')}</p></div>
+        <div className="minis">{a.items.map((i) => <Thumb key={i.id} item={i} open={open} />)}</div>
       </li>
     ))}
   </ul>
@@ -56,8 +56,8 @@ export function Credits({ items, open }: { items: Item[]; open: Open }): React.J
         <ul className="people">
           {g.photographs.map((i) => (
             <li key={i.id}>
-              <div className="minis"><Thumb item={i} open={open} /></div>
               <div className="who"><h4>{i.title}</h4><p>{credit(i)}</p><button className="link" onClick={() => void api.openSource(i.id, true)}>Photographer’s page<Icon name="out" /></button></div>
+              <div className="minis"><Thumb item={i} open={open} /></div>
             </li>
           ))}
         </ul>
@@ -66,7 +66,7 @@ export function Credits({ items, open }: { items: Item[]; open: Open }): React.J
       {g.unknown.length > 0 && <section>
         <h3>Artist unknown</h3>
         <p>The collections these came from don’t say who made them. Most previews link to where the picture was found.</p>
-        <div className="minis many">{g.unknown.map((i) => <Thumb key={i.id} item={i} open={open} />)}</div>
+        <div className="many">{g.unknown.map((i) => <Thumb key={i.id} item={i} open={open} />)}</div>
       </section>}
 
       {repos.length > 0 && <section>

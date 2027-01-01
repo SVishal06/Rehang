@@ -16,6 +16,26 @@ type Page = 'library' | 'credits' | 'settings'
 
 const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** The library with nothing in it: still loading, could not load, or emptied by hand. */
+const Bare = ({ sync, retry }: { sync: State['sync']; retry(): void }): React.JSX.Element => {
+  const idle = sync.phase === 'idle'
+  if (!idle || (!sync.error && !sync.lastChecked)) return (
+    <>
+      <div className="head"><h2>Hanging the first pictures</h2><p role="status">This can take a minute on a slow connection.</p></div>
+      <ul className="wall" aria-hidden="true">
+        {hang(7, 3, false, false).map((p, n) => <li key={n} data-big={p.big} style={{ gridColumn: p.column, gridRow: p.row }}><span className="tile"><span className="pic" /></span></li>)}
+      </ul>
+    </>
+  )
+  return (
+    <div className="bare">
+      <h2>{sync.error ? 'No pictures yet' : 'Your library is empty'}</h2>
+      <p>{sync.error ? `${sync.error} Rehang needs the internet to fetch its first pictures.` : 'Check for new wallpapers, or add a collection in Settings.'}</p>
+      <button className="primary" onClick={retry}>{sync.error ? 'Try again' : 'Check for new wallpapers'}</button>
+    </div>
+  )
+}
+
 export function App(): React.JSX.Element | null {
   const [state, setState] = useState<State | null>(null)
   const [query, setQuery] = useState('')
@@ -28,6 +48,7 @@ export function App(): React.JSX.Element | null {
   const searchBox = useRef<HTMLInputElement>(null)
   const jumping = useRef(false)
   const libraryTop = useRef(0)
+  const opener = useRef<{ id: string; el: HTMLElement } | null>(null)
   const [cols, setCols] = useState<2 | 3 | 4>(3)
   const loaded = state !== null
 
@@ -84,6 +105,7 @@ export function App(): React.JSX.Element | null {
 
   /** The clicked picture grows into the preview. Keyboard use skips the motion. */
   const show = useCallback((id: string | null, from: HTMLElement | null, animate: boolean) => {
+    if (id) opener.current = from && { id, el: from }
     const img = from?.querySelector('img')
     if (!animate || !img || calm() || !document.startViewTransition) { setOpenId(id); return }
     const opening = id !== null
@@ -96,7 +118,9 @@ export function App(): React.JSX.Element | null {
   }, [])
 
   const close = useCallback((animate: boolean) => {
-    const el = openId ? document.getElementById(`t-${openId}`) : null
+    // Back to what was clicked, or to the picture's own place after stepping through others.
+    const o = opener.current
+    const el = o && o.id === openId && o.el.isConnected ? o.el : openId ? document.getElementById(`t-${openId}`) : null
     el?.scrollIntoView({ block: 'nearest' })
     show(null, el, animate)
     requestAnimationFrame(() => el?.focus({ preventScroll: true }))
@@ -136,6 +160,9 @@ export function App(): React.JSX.Element | null {
     setActive(id)
   }
 
+  // Pictures arriving or leaving can move another collection under the same scroll position.
+  useEffect(spy, [groups, page, q])
+
   if (!state) return null
   const { sync, currentId } = state
   const current = state.items.find((i) => i.id === currentId)
@@ -162,14 +189,6 @@ export function App(): React.JSX.Element | null {
               </li>
             ))}
           </ul>
-          {current && (
-            <button className="now" onClick={(e) => show(current.id, e.currentTarget, e.detail > 0)}>
-              <span className="pic" style={tint(current)}><img src={api.image('thumb', current.id)} alt="" draggable={false} /></span>
-              <span className="label">On your desktop</span>
-              <span className="name">{current.title}</span>
-              <span className="by">{credit(current)}</span>
-            </button>
-          )}
           <div className="foot">
             <p className="status" role="status" data-bad={!!sync.error && sync.phase === 'idle'}>
               {sync.phase === 'downloading' ? `Downloading ${Math.min(sync.done + 1, sync.total)} of ${sync.total}`
@@ -202,7 +221,17 @@ export function App(): React.JSX.Element | null {
           {page === 'settings' ? <Settings state={state} run={run} credits={() => turn('credits')} /> : page === 'credits' ? <Credits items={state.items} open={show} /> : (
             <>
               {q && <p className="found" role="status">{order.length ? `${order.length} ${order.length === 1 ? 'picture matches' : 'pictures match'} “${q}”` : `Nothing matches “${q}”. Try a word like moon, road or Gogh.`}</p>}
-              {!state.items.length && <p className="found">Hanging the first pictures. This takes a few seconds.</p>}
+              {!state.items.length && <Bare sync={sync} retry={() => void run(api.checkNow())} />}
+              {current && !q && (
+                <button className="now" onClick={(e) => show(current.id, e.currentTarget, e.detail > 0)}>
+                  <span className="say">
+                    <span className="label">On your desktop</span>
+                    <span className="title" data-long={current.title.length > 24 || undefined}>{current.title}</span>
+                    <span className="maker">{credit(current)}</span>
+                  </span>
+                  <span className="pic" style={tint(current)}><img src={api.image('thumb', current.id)} alt="" draggable={false} /></span>
+                </button>
+              )}
               {shown.map((g, n) => {
                 const places = hang(g.items.length, cols, n % 2 === 1, !!q || g.id === 'arrivals')
                 return g.items.length > 0 && (
@@ -211,7 +240,7 @@ export function App(): React.JSX.Element | null {
                   <ul className="wall">
                     {g.items.map((i, at) => (
                       <li key={i.id} data-big={places[at].big} style={{ gridColumn: places[at].column, gridRow: places[at].row }}>
-                        <button id={`t-${i.id}`} className="tile" onClick={(e) => show(i.id, e.currentTarget, e.detail > 0)}>
+                        <button id={`t-${i.id}`} className="tile" data-up={i.id === currentId || undefined} onClick={(e) => show(i.id, e.currentTarget, e.detail > 0)}>
                           <span className="pic" style={tint(i)}><img src={api.image('thumb', i.id)} alt="" loading="lazy" decoding="async" draggable={false} /></span>
                           <span className="cap">
                             <span className="name">{i.title}</span>

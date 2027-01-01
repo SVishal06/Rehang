@@ -25,8 +25,11 @@ export function Settings({ state, credits, run }: { state: State; credits(): voi
       <h2>Settings</h2>
 
       <section>
-        <h3>Where new wallpapers come from</h3>
-        <p>These GitHub collections are checked for pictures added since the last visit. Anything at least 1920 pixels wide shows up in New arrivals.</p>
+        <div className="why">
+          <h3>Where new wallpapers come from</h3>
+          <p>These GitHub collections are checked for pictures added since the last visit. Anything at least 1920 pixels wide shows up in New arrivals.</p>
+        </div>
+        <div>
         <ul className="sources">
           {state.sources.map((x) => (
             <li key={x.repo}>
@@ -46,10 +49,15 @@ export function Settings({ state, credits, run }: { state: State; credits(): voi
           </div>
           <p id="repo-error" className="bad" role="alert">{error}</p>
         </form>
+        </div>
       </section>
 
       <section>
-        <h3>Checking</h3>
+        <div className="why">
+          <h3>Checking</h3>
+          <p>How often Rehang looks, and whether it keeps looking in the background.</p>
+        </div>
+        <div>
         <label className="row between">Look for new wallpapers
           <select value={s.intervalHours} onChange={(e) => void run(api.setSettings({ intervalHours: Number(e.target.value) }))}>
             {EVERY.map(([h, name]) => <option key={h} value={h}>{name}</option>)}
@@ -59,12 +67,15 @@ export function Settings({ state, credits, run }: { state: State; credits(): voi
           <span className="what"><span>Keep running when the window is closed</span><span className="sub">Stays in the tray so checks can continue.</span></span></label>
         <label className="row"><input type="checkbox" checked={s.startWithWindows} onChange={(e) => void run(api.setSettings({ startWithWindows: e.target.checked }))} />
           <span className="what"><span>Start with Windows</span><span className="sub">Opens quietly in the tray.</span></span></label>
+        </div>
       </section>
 
       <section>
-        <h3>About the pictures</h3>
+        <div className="why"><h3>About the pictures</h3></div>
+        <div>
         <p>Every picture belongs to whoever made it, apart from the public-domain paintings and a few openly licensed photographs. Keep the rest to your own desktop.</p>
         <button className="link" onClick={credits}>See who made them</button>
+        </div>
       </section>
     </div>
   )

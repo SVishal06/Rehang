@@ -81,9 +81,9 @@ export function Preview({ item, state, order, go, close, run, remove, more, from
     <div ref={root} className="preview" role="dialog" aria-modal="true" aria-label={item.title} data-full={full} style={{ '--ratio': screen.width / screen.height } as React.CSSProperties}>
       <div className="bar" data-tauri-drag-region><button className="quiet" onClick={(e) => close(e.detail > 0)}><Icon name="back" />{from}</button></div>
 
-      <div className="stage" onDoubleClick={() => void api.setFullscreen(!full)}>
+      <div className="stage">
         <button className="step" aria-label="Previous picture" disabled={!prev} onClick={() => prev && go(prev.id)}><Icon name="back" /></button>
-        <div ref={frame} className="frame">
+        <div ref={frame} className="frame" data-up={isUp || undefined} onDoubleClick={() => void api.setFullscreen(!full)}>
           <img key={`t${item.id}`} src={api.image('thumb', item.id)} alt="" style={style} draggable={false} />
           <img key={item.id} className="sharp" data-ready={ready === item.id} src={api.image('full', item.id)} alt={item.note || item.title} style={style} draggable={false} onLoad={() => setReady(item.id)} />
         </div>
@@ -122,9 +122,9 @@ export function Preview({ item, state, order, go, close, run, remove, more, from
             ))}
           </fieldset>
           <div className="buttons">
-            <button className="round" title="Remove from library" aria-label="Remove from library" onClick={() => remove(item)}><Icon name="bin" /></button>
+            <button className="round" title="Remove from library" aria-label="Remove from library" onClick={(e) => { if (e.detail < 2) remove(item) }}><Icon name="bin" /></button>
             <button className="round" title="Preview full screen (F)" aria-label="Preview full screen" onClick={() => void api.setFullscreen(true)}><Icon name="expand" /></button>
-            <button ref={primary} className="primary" aria-disabled={isUp || busy} onClick={() => void set()}>
+            <button ref={primary} className="primary" data-up={isUp || undefined} aria-disabled={isUp || busy} onClick={() => void set()}>
               {isUp ? <><Icon name="check" />On your desktop</> : busy ? 'Setting…' : 'Set as wallpaper'}
             </button>
           </div>
