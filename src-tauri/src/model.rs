@@ -107,6 +107,9 @@ pub struct State {
     pub sources: Vec<Source>,
     pub sync: SyncState,
     pub screen: ScreenSize,
+    pub version: String,
+    /// A newer version that is ready to install.
+    pub update: Option<String>,
 }
 
 /// What every action reports back: `{ ok: true }` or `{ ok: false, error }`.

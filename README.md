@@ -19,11 +19,22 @@ In `src-tauri/src`:
 - `sync.rs`, `github.rs`: checking the sources and downloading safely
 - `library.rs`, `picture.rs`: pictures on disk, thumbnails, colour
 - `desktop.rs`: reading and changing the Windows wallpaper
+- `update.rs`: installing new versions of the app itself
 - `catalog.json`: the hand-picked pictures, with titles, notes and where each came from
 
 The interface is React, in `src/renderer`. `src/shared/types.ts` mirrors `model.rs`.
 
 The library lives in `%APPDATA%\rehang\library`. To keep everything in one place instead, make a folder named `data` beside `rehang.exe`: the app then saves its library and cache there.
+
+## Updates and releases
+
+The app updates itself. It looks at this repository's latest release whenever it looks for wallpapers, downloads a newer version, checks its signature, and installs it while the window is closed. With the window open it waits, and shows "Restart to update".
+
+To publish a version, raise the number and push to `main`:
+
+    npm version patch
+
+`.github/workflows/release.yml` tests every push. When the version is new, it also builds, signs and publishes it. That needs one repository secret, `TAURI_SIGNING_PRIVATE_KEY`. A fork needs its own key (`npx tauri signer generate`), with the public half and its own address in `tauri.conf.json`.
 
 ## Credits and licences
 

@@ -59,6 +59,9 @@ export interface State {
   sources: Source[]
   sync: SyncState
   screen: { width: number; height: number }
+  version: string
+  /** A newer version that is ready to install. */
+  update: string | null
 }
 
 export type Result = { ok: true } | { ok: false; error: string }
@@ -75,6 +78,8 @@ export interface Api {
   remove(id: string): Promise<Result>
   restore(id: string): Promise<Result>
   checkNow(): Promise<Result>
+  /** Restarts into the newer version. */
+  installUpdate(): Promise<Result>
   setSettings(patch: Partial<Settings>): Promise<Result>
   addSource(input: string): Promise<Result>
   setSourceEnabled(repo: string, enabled: boolean): Promise<Result>

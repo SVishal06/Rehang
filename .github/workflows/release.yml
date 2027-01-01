@@ -1,0 +1,52 @@
+# Every push to main is tested. If the version in package.json is new, it is also built, signed and
+# published, and installed copies of the app update themselves to it.
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Is this version new?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" > /dev/null 2>&1; then echo "new=no" >> "$GITHUB_OUTPUT"; else echo "new=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Build and sign
+        if: steps.version.outputs.new == 'yes'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then echo "::error::The TAURI_SIGNING_PRIVATE_KEY secret is missing."; exit 1; fi
+          npm run dist -- --config src-tauri/tauri.release.conf.json
+      - name: Publish
+        if: steps.version.outputs.new == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.version.outputs.v }}
+        run: |
+          dir=src-tauri/target/release/bundle/nsis
+          node scripts/latest.mjs "$dir" "https://github.com/$GITHUB_REPOSITORY/releases/download/v$V"
+          gh release create "v$V" "$dir/Rehang_${V}_x64-setup.exe" "$dir/latest.json" --target "$GITHUB_SHA" --title "Rehang $V" --generate-notes

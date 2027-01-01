@@ -28,6 +28,7 @@ export const api: Api = {
   remove: (id) => invoke('remove', { id }),
   restore: (id) => invoke('restore', { id }),
   checkNow: () => invoke('check_now'),
+  installUpdate: () => invoke('install_update'),
   setSettings: (patch) => invoke('set_settings', { patch }),
   addSource: (input) => invoke('add_source', { input }),
   setSourceEnabled: (repo, enabled) => invoke('set_source_enabled', { repo, enabled }),

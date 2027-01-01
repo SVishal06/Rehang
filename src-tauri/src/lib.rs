@@ -5,6 +5,7 @@ pub mod library;
 pub mod model;
 pub mod picture;
 pub mod sync;
+mod update;
 
 use desktop::Snapshot;
 use library::{Library, Meta};
@@ -29,6 +30,8 @@ struct App {
     interval_changed: tokio::sync::Notify,
     /// Set when a notification was clicked before the window existed.
     open_arrivals: AtomicBool,
+    /// A newer version of the app, downloaded and waiting.
+    ready: Mutex<Option<update::Ready>>,
 }
 type Ctx<'a> = tauri::State<'a, Arc<App>>;
 
@@ -51,6 +54,8 @@ fn view(app: &AppHandle, s: &App) -> State {
         settings: lib.db.settings.clone(),
         sources: lib.db.sources.iter().map(|x| Source { seen: None, etag: None, ..x.clone() }).collect(),
         sync: s.sync.state(),
+        version: app.package_info().version.to_string(),
+        update: lock(&s.ready).as_ref().map(|r| r.update.version.clone()),
         screen: size.map_or(ScreenSize { width: 1920, height: 1080 }, |m| ScreenSize { width: m.width, height: m.height }),
     }
 }
@@ -128,6 +133,8 @@ async fn check(app: &AppHandle) {
     let added = s.sync.run().await;
     let watching = app.get_webview_window("main").is_some_and(|w| w.is_focused().unwrap_or(false));
     if added > 0 && !watching { notify(app, added) }
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move { update::look(&app).await });
 }
 
 #[tauri::command]
@@ -188,6 +195,10 @@ async fn check_now(app: AppHandle, s: Ctx<'_>) -> Result<Outcome, ()> {
     check(&app).await;
     Ok(s.sync.state().error.map_or(Ok(()), Err).into())
 }
+
+/// Installs the waiting version and opens the window again.
+#[tauri::command(async)]
+fn install_update(app: AppHandle) -> Outcome { update::install(&app, update::After::Window).into() }
 
 #[tauri::command(async)]
 fn set_settings(app: AppHandle, s: Ctx, patch: SettingsPatch) -> Outcome {
@@ -335,7 +346,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let lib = Arc::new(Mutex::new(lib));
     let handle = app.handle().clone();
     let sync = Sync::new(lib.clone(), Box::<github::Web>::default(), catalog.clone(), move || push(&handle));
-    app.manage(Arc::new(App { lib, sync, undo: Mutex::new(None), interval_changed: Default::default(), open_arrivals: AtomicBool::new(false) }));
+    app.manage(Arc::new(App { lib, sync, undo: Mutex::new(None), interval_changed: Default::default(), open_arrivals: AtomicBool::new(false), ready: Mutex::new(None) }));
 
     let menu = MenuBuilder::new(app)
         .item(&MenuItemBuilder::with_id("open", "Open Rehang").build(app)?)
@@ -359,7 +370,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         })
         .build(app)?;
 
-    if !std::env::args().any(|a| a == "--hidden") { open_window(app.handle()) }
+    update::open_if_wanted(app.handle());
     tauri::async_runtime::spawn(background(app.handle().clone(), catalog));
     Ok(())
 }
@@ -368,6 +379,7 @@ pub fn run() {
     let mut b = tauri::Builder::default();
     if test_dir().is_none() { b = b.plugin(tauri_plugin_single_instance::init(|app, _, _| open_window(app))) }
     b.plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
         .register_asynchronous_uri_scheme_protocol("wall", |ctx, req, reply| {
             let s = ctx.app_handle().state::<Arc<App>>().inner().clone();
@@ -375,15 +387,21 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_state, take_open_request, apply, undo, keep, remove, restore, check_now, set_settings,
-            add_source, set_source_enabled, remove_source, open_source, open_repo, set_fullscreen
+            add_source, set_source_enabled, remove_source, open_source, open_repo, set_fullscreen, install_update
         ])
         .setup(setup)
         .build(tauri::generate_context!())
         .expect("Rehang could not start")
         .run(|app, e| {
             // Closing the window leaves the tray running, unless that is switched off.
-            if let RunEvent::ExitRequested { code: None, api, .. } = e {
-                if lock(&app.state::<Arc<App>>().lib).db.settings.run_in_tray { api.prevent_exit() }
+            // Either way, a waiting update goes in now that nobody is looking.
+            if let RunEvent::ExitRequested { code, api, .. } = e {
+                if code.is_none() && lock(&app.state::<Arc<App>>().lib).db.settings.run_in_tray {
+                    api.prevent_exit();
+                    update::window_closed(app);
+                } else {
+                    let _ = update::install(app, update::After::Nothing);
+                }
             }
         });
 }

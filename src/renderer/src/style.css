@@ -26,6 +26,8 @@ button { cursor: default; }
 .place { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; padding: 8px 12px; border-radius: var(--round); font-size: var(--t-lead); color: var(--soft); transition: color var(--fast) ease, background-color var(--fast) ease; }
 .count { font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 .place[aria-current] { color: var(--ink); background: var(--raised); font-weight: 650; }
+.update { display: grid; margin-bottom: 16px; padding: 8px 12px; border-radius: var(--round); background: var(--ink); color: var(--on-ink); font-weight: 650; transition: transform var(--press) var(--out); }
+.update .sub { color: inherit; font-weight: 400; }
 .foot { margin-top: auto; padding-top: 24px; display: grid; }
 .status { padding: 0 12px 4px; font-size: var(--t-small); color: var(--soft); font-variant-numeric: tabular-nums; }
 .status[data-bad='true'] { color: var(--bad); }
@@ -188,6 +190,7 @@ form label { display: block; margin-bottom: 8px; font-weight: 550; }
   .quiet:not(:disabled, [aria-current]):hover, .step:not(:disabled):hover { background: var(--raised); }
   .winbar button:hover { background: var(--hover-win); }
   .winbar .shut:hover { background: var(--shut); color: var(--white); }
+  .update:hover { background: var(--white); }
   .round:hover { background: var(--line); }
   .primary:not(:disabled, [aria-disabled='true']):hover { background: var(--accent-hover); }
   .tile:hover .pic img { scale: 1.02; }
@@ -196,7 +199,7 @@ form label { display: block; margin-bottom: 8px; font-weight: 550; }
   .tile:not([data-up]):hover .pic::after { box-shadow: inset 0 0 0 2px var(--ink); }
   .fits span:hover { color: var(--ink); }
 }
-:is(.quiet, .round, .step, .primary:not([aria-disabled='true'])):active:not(:disabled) { transform: scale(0.96); }
+:is(.quiet, .update, .round, .step, .primary:not([aria-disabled='true'])):active:not(:disabled) { transform: scale(0.96); }
 
 ::view-transition-group(picture) { animation-duration: 320ms; animation-timing-function: var(--out); }
 ::view-transition-old(picture), ::view-transition-new(picture) { height: 100%; object-fit: cover; }

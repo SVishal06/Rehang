@@ -71,6 +71,14 @@ export function Settings({ state, credits, run }: { state: State; credits(): voi
       </section>
 
       <section>
+        <div className="why"><h3>Updates</h3></div>
+        <div>
+          <p>This is Rehang {state.version}. {state.update ? `Version ${state.update} is ready and goes in when you close the window.` : 'New versions install by themselves while the window is closed.'}</p>
+          {state.update && <button className="link" onClick={() => void run(api.installUpdate())}>Restart to update now</button>}
+        </div>
+      </section>
+
+      <section>
         <div className="why"><h3>About the pictures</h3></div>
         <div>
         <p>Every picture belongs to whoever made it, apart from the public-domain paintings and a few openly licensed photographs. Keep the rest to your own desktop.</p>

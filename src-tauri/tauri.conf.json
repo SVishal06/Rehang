@@ -1,12 +1,19 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Rehang",
-  "version": "0.3.0",
+  "version": "../package.json",
   "identifier": "app.rehang.desktop",
   "build": { "beforeDevCommand": "npm run ui", "devUrl": "http://localhost:5199", "beforeBuildCommand": "npm run ui:build", "frontendDist": "../out" },
   "app": {
     "windows": [],
     "security": { "csp": "default-src 'self'; img-src 'self' http://wall.localhost data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost" }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDVFOTcyOEI5NDdGQjE0RTkKUldUcEZQdEh1U2lYWHUwbXBFU1hWSkVnSDNHQURVUGI1aEFQY0RMTEc1SWt3MDV1UXVLclBYWXAK",
+      "endpoints": ["https://github.com/SVishal06/Rehang/releases/latest/download/latest.json"],
+      "windows": { "installMode": "quiet" }
+    }
   },
   "bundle": {
     "active": true, "targets": ["nsis"], "icon": ["icons/icon.png", "icons/icon.ico"],

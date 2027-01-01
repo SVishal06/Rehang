@@ -190,6 +190,7 @@ export function App(): React.JSX.Element | null {
             ))}
           </ul>
           <div className="foot">
+            {state.update && <button className="update" onClick={() => void run(api.installUpdate())}>Restart to update<span className="sub">Rehang {state.update} is ready</span></button>}
             <p className="status" role="status" data-bad={!!sync.error && sync.phase === 'idle'}>
               {sync.phase === 'downloading' ? `Downloading ${Math.min(sync.done + 1, sync.total)} of ${sync.total}`
                 : sync.phase === 'checking' ? 'Checking GitHub…'

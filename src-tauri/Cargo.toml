@@ -1,6 +1,6 @@
 [package]
 name = "rehang"
-version = "0.3.0"
+version = "0.4.0"
 description = "A quiet wallpaper library for Windows"
 edition = "2021"
 
@@ -25,6 +25,7 @@ sha1 = "0.10"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 fast_image_resize = { version = "6", features = ["image"] }
 percent-encoding = "2"
+tauri-plugin-updater = "2"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging", "Win32_Foundation"] }
