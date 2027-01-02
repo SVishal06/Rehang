@@ -36,7 +36,7 @@ export function Credits({ items, open }: { items: Item[]; open: Open }): React.J
   return (
     <div className="credits">
       <h2>Credits</h2>
-      <p className="lede">These pictures belong to the people who made them. {free} of {items.length} are in the public domain or openly licensed. No open licence was found for the rest, so enjoy them on your own desktop and ask the artist before any other use.</p>
+      <p className="lede">These pictures belong to the people who made them. {free === items.length ? 'All of them are in the public domain or openly licensed.' : `${free} of ${items.length} are in the public domain or openly licensed. No open licence was found for the rest, so enjoy them on your own desktop and ask the artist before any other use.`}</p>
 
       {g.artists.length > 0 && <section>
         <h3>Artists</h3>
@@ -50,9 +50,15 @@ export function Credits({ items, open }: { items: Item[]; open: Open }): React.J
         <People list={g.painters} open={open} />
       </section>}
 
+      {g.illustrators.length > 0 && <section>
+        <h3>Illustrators</h3>
+        <p>Free to reuse with credit, under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Falling Star is under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Some files are converted to JPEG.</p>
+        <People list={g.illustrators} open={open} />
+      </section>}
+
       {g.photographs.length > 0 && <section>
         <h3>Openly licensed photographs</h3>
-        <p>Free to reuse, according to the elementary wallpaper collection.</p>
+        <p>Public domain, CC0 or Pexels licence, according to the elementary and Pop!_OS wallpaper collections.</p>
         <ul className="people">
           {g.photographs.map((i) => (
             <li key={i.id}>

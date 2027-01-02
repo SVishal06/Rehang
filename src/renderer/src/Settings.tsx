@@ -81,7 +81,7 @@ export function Settings({ state, credits, run }: { state: State; credits(): voi
       <section>
         <div className="why"><h3>About the pictures</h3></div>
         <div>
-        <p>Every picture belongs to whoever made it, apart from the public-domain paintings and a few openly licensed photographs. Keep the rest to your own desktop.</p>
+        <p>Credits shows who made each picture and what its licence allows. Keep any picture without an open licence to your own desktop.</p>
         <button className="link" onClick={credits}>See who made them</button>
         </div>
       </section>

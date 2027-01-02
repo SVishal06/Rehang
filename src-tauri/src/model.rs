@@ -12,7 +12,7 @@ pub enum Fit { Fill, Fit, Stretch, Center }
 /// What the source says about reuse. Anything without a stated licence stays Unknown: the rights are the artist's.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum License { PublicDomain, Cc0, Pexels, #[default] #[serde(other)] Unknown }
+pub enum License { PublicDomain, Cc0, CcBy, CcBySa, Pexels, #[default] #[serde(other)] Unknown }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

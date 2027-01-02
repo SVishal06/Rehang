@@ -22,10 +22,9 @@ impl Default for Db {
             version: 1, items: vec![], dismissed: vec![], settings: Settings::default(), current_id: None, last_checked: None,
             sources: vec![
                 source("xsnj-9527/daily-art-gallery", "assets/gallery/"),
-                source("DenverCoder1/minimalistic-wallpaper-collection", "images/"),
-                source("dharmx/walls", "mountain/"),
-                source("AngelJumbo/gruvbox-wallpapers", "wallpapers/minimalistic/"),
                 source("elementary/wallpapers", "backgrounds/"),
+                source("pop-os/wallpapers", "original/"),
+                source("vanilla-os/vanilla-backgrounds", "backgrounds/"),
             ],
         }
     }

@@ -17,15 +17,13 @@ A wallpaper library for Windows. Browse paintings, illustrations and photographs
 | --- | --- |
 | ![A painting in the preview, with its artist, licence and source](docs/preview.jpg) | ![Painters listed beside their pictures](docs/credits.jpg) |
 
-These screenshots show only public-domain and openly licensed pictures.
-
 ## Install
 
 For 64-bit Windows. Made and tested on Windows 11; Windows 10 should work but has not been tried.
 
 1. Download `Rehang_…_x64-setup.exe` from the [latest release](https://github.com/SVishal06/Rehang/releases/latest).
 2. Run it. Windows may warn that the publisher is unknown, because the installer has no paid Windows certificate. Choose **More info**, then **Run anyway**.
-3. The first start downloads 71 pictures, so give it a few minutes on a slow connection.
+3. The first start downloads 55 pictures, about 100 MB, so give it a few minutes on a slow connection.
 
 Later versions install themselves while the window is closed. With the window open, Rehang waits and shows "Restart to update".
 
@@ -48,15 +46,19 @@ Rehang itself talks only to GitHub: to look for pictures, download them, and che
 
 ## Credits and licences
 
-The pictures belong to the people who made them. Open **Credits** in the app for the full list. Of the 74 in the catalogue:
+The pictures belong to the people who made them. Open **Credits** in the app for the full list, and any preview for that picture's licence and source. Rehang downloads only pictures its sources record as openly licensed:
 
 | Pictures | Licence | According to |
 | --- | --- | --- |
-| 13 paintings | Public domain or CC0 | [daily-art-gallery](https://github.com/xsnj-9527/daily-art-gallery) |
-| 4 photographs | CC0 or Pexels | [elementary's copyright file](https://github.com/elementary/wallpapers/blob/deb-packaging/debian/copyright) |
-| 57 others | No open licence found | The rights stay with their artists. Keep these to your own desktop, and ask the artist before any other use |
+| 27 paintings and prints | Public domain or CC0 | [daily-art-gallery](https://github.com/xsnj-9527/daily-art-gallery) |
+| 18 photographs | Public domain, CC0 or Pexels | [elementary](https://github.com/elementary/wallpapers/blob/deb-packaging/debian/copyright) and [Pop!_OS](https://github.com/pop-os/wallpapers) |
+| 7 illustrations by Nick Nazzaro and Kate Hazen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Pop!_OS](https://github.com/pop-os/wallpapers) |
+| 2 illustrations by hrstwn and enner21 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Vanilla OS](https://github.com/vanilla-os/vanilla-backgrounds/blob/main/backgrounds/AUTHORS) |
+| 1 illustration by 4e6anenk0 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Vanilla OS](https://github.com/vanilla-os/vanilla-backgrounds/blob/main/backgrounds/AUTHORS) |
 
-Three of the 57 are never downloaded: one is a stock photograph, and two have no known source. An MIT licence on a wallpaper repository usually covers its code, not the pictures.
+Some files are converted to JPEG, and the paintings are trimmed slightly at the edges. `catalog.json` also lists 57 older picks with no open licence, so that libraries which already have them keep their credits. Those are never downloaded.
+
+New pictures that arrive later, and any repository you add yourself, have not been checked by hand. The app shows "No open licence found" on them.
 
 **Made one of these?** [Open an issue](https://github.com/SVishal06/Rehang/issues) to have it credited properly or removed.
 

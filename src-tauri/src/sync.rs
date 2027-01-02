@@ -75,9 +75,10 @@ impl Sync {
     }
 
     /// Hand-picked pictures that aren't on this machine yet: the first run, or an interrupted one.
+    /// Only those with an open licence are ever downloaded. The others are listed so libraries that have them keep their credits.
     async fn fill_catalog(&self, errors: &mut Vec<String>) {
         let owned = lock(&self.lib).owned();
-        let missing: Vec<_> = self.catalog.iter().filter(|c| !owned.contains(&c.id))
+        let missing: Vec<_> = self.catalog.iter().filter(|c| c.license != License::Unknown && !owned.contains(&c.id))
             .filter_map(|c| Some((c.clone(), c.path.clone()?, c.commit.clone()?))).collect();
         if missing.is_empty() { return }
         self.start_batch(missing.len());

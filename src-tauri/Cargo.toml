@@ -1,6 +1,6 @@
 [package]
 name = "rehang"
-version = "0.4.0"
+version = "0.4.1"
 description = "A quiet wallpaper library for Windows"
 edition = "2021"
 

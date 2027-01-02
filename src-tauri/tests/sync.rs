@@ -165,16 +165,17 @@ async fn files_that_are_not_pictures_are_ignored() {
 #[tokio::test]
 async fn an_interrupted_first_run_resumes() {
     let r = Rig::new(true);
-    let (a, b) = (picture(), picture());
-    let cat: Vec<_> = [&a, &b].iter().enumerate().map(|(i, x)| CatalogEntry {
+    let (a, b, unlicensed) = (picture(), picture(), picture());
+    let cat: Vec<_> = [(&a, License::Cc0), (&b, License::CcBySa), (&unlicensed, License::Unknown)].into_iter().enumerate().map(|(i, (x, license))| CatalogEntry {
         id: blob_sha(x), title: format!("T{i}"), artist: String::new(), note: String::new(), collection: Collection::Still, repo: REPO.into(),
         seed: None, path: Some(format!("{i}.jpg")), commit: Some("abc".into()), trim: None,
-        page: None, license: License::Unknown, original: String::new() }).collect();
-    r.gh.put("0.jpg", a); r.gh.put("1.jpg", b); lock(&r.gh.0).corrupt.insert("1.jpg".into());
+        page: None, license, original: String::new() }).collect();
+    r.gh.put("0.jpg", a); r.gh.put("1.jpg", b); r.gh.put("2.jpg", unlicensed); lock(&r.gh.0).corrupt.insert("1.jpg".into());
     r.sync(cat.clone()).run().await;
     assert_eq!(r.count(), 1);
     lock(&r.gh.0).corrupt.clear();
     r.sync(cat).run().await;
+    // The third has no open licence, so it is never downloaded.
     assert_eq!(r.count(), 2);
 }
 #[tokio::test]
@@ -277,6 +278,8 @@ fn the_catalog_links_every_picture_back() {
     for c in &cat {
         let m = Meta::from(c);
         assert_eq!(m.source_url.contains("/blob/"), !c.repo.is_empty(), "{}", c.title);
+        // CC BY and CC BY-SA are only kept to if the maker is named.
+        assert!(!matches!(c.license, License::CcBy | License::CcBySa) || !c.artist.is_empty(), "{}", c.title);
     }
 }
 

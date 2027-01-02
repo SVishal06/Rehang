@@ -1,7 +1,7 @@
 // Mirrors src-tauri/src/model.rs.
 export type CollectionId = 'out' | 'light' | 'sky' | 'holding' | 'still' | 'words'
 /** What the source says about reuse. 'unknown' means no licence was found, so the rights are the artist's. */
-export type License = 'public-domain' | 'cc0' | 'pexels' | 'unknown'
+export type License = 'public-domain' | 'cc0' | 'cc-by' | 'cc-by-sa' | 'pexels' | 'unknown'
 export type Fit = 'fill' | 'fit' | 'stretch' | 'center'
 
 export interface Item {

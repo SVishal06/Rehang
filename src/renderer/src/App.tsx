@@ -85,7 +85,7 @@ export function App(): React.JSX.Element | null {
   const order = useMemo(() => {
     if (page !== 'credits') return shown.flatMap((g) => g.items)
     const c = groupCredits(items ?? [])
-    return [...c.artists.flatMap((a) => a.items), ...c.painters.flatMap((a) => a.items), ...c.photographs, ...c.unknown]
+    return [...c.artists.flatMap((a) => a.items), ...c.painters.flatMap((a) => a.items), ...c.illustrators.flatMap((a) => a.items), ...c.photographs, ...c.unknown]
   }, [shown, page, items])
   const open = items?.find((i) => i.id === openId)
 
